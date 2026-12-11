@@ -98,49 +98,89 @@ async function renderLearningRoadmap() {
 
             const status = progressMap.get(step.id) || "NOT_STARTED";
 
+
             // --------------------------------
-            // STEP 4: Original Roadmap Card
+            // STEP 4: Improved Roadmap Card
             // --------------------------------
 
             const card = document.createElement("div");
-            card.className = "roadmap-item";
+            card.className = "roadmap-item roadmap-card";
 
-            const details = document.createElement("div");
-            details.style.flex = "1";
+            // Card header
+            const header = document.createElement("div");
+            header.className = "roadmap-card-header";
 
             const title = document.createElement("strong");
+            title.className = "roadmap-card-title";
             title.textContent =
-                `${step.sequenceNumber}. ${step.skillName}`;
+                `${String(step.sequenceNumber).padStart(2, "0")}. ${step.skillName}`;
 
-            const objective = document.createElement("p");
-            objective.className = "desc";
-            objective.textContent = step.learningObjective;
-
-            const practicalTask = document.createElement("p");
-            practicalTask.textContent =
-                `Practical Task: ${step.practicalTask}`;
+            const meta = document.createElement("div");
+            meta.className = "roadmap-card-meta";
 
             const duration = document.createElement("span");
-            duration.className = "project-skill";
-            duration.textContent =
-                `Estimated time: ${step.estimatedDays} days`;
+            duration.className = "roadmap-duration";
+            duration.textContent = `${step.estimatedDays} Days`;
+
+            meta.appendChild(duration);
+            header.append(title, meta);
+
+            // Card content
+            const body = document.createElement("div");
+            body.className = "roadmap-card-body";
+
+            const objectiveSection = document.createElement("div");
+            objectiveSection.className = "roadmap-detail";
+
+            const objectiveLabel = document.createElement("span");
+            objectiveLabel.className = "roadmap-detail-label";
+            objectiveLabel.textContent = "LEARNING OBJECTIVE";
+
+            const objective = document.createElement("p");
+            objective.className = "desc roadmap-detail-text";
+            objective.textContent = step.learningObjective;
+
+            objectiveSection.append(objectiveLabel, objective);
+
+            const taskSection = document.createElement("div");
+            taskSection.className = "roadmap-detail";
+
+            const taskLabel = document.createElement("span");
+            taskLabel.className = "roadmap-detail-label";
+            taskLabel.textContent = "PRACTICAL TASK";
+
+            const practicalTask = document.createElement("p");
+            practicalTask.className = "roadmap-detail-text";
+            practicalTask.textContent = step.practicalTask;
+
+            taskSection.append(taskLabel, practicalTask);
+
+            body.append(objectiveSection, taskSection);
+
+            // Card footer
+            const footer = document.createElement("div");
+            footer.className = "roadmap-card-footer";
 
             const statusSelect = document.createElement("select");
+            statusSelect.className = "roadmap-status-select";
 
             [
                 { value: "NOT_STARTED", label: "Not Started" },
                 { value: "IN_PROGRESS", label: "In Progress" },
                 { value: "COMPLETED", label: "Completed" }
             ].forEach(optionData => {
-
                 const option = document.createElement("option");
                 option.value = optionData.value;
                 option.textContent = optionData.label;
-
                 statusSelect.appendChild(option);
             });
 
             statusSelect.value = status;
+
+            footer.appendChild(statusSelect);
+
+            card.append(header, body, footer);
+
 
             // --------------------------------
             // DASHBOARD: Roadmap Status
@@ -148,55 +188,59 @@ async function renderLearningRoadmap() {
 
             let dashboardStatus = null;
 
+
             if (dashboardRoadmap) {
 
-                const dashboardCard =
-                    document.createElement("div");
+                const dashboardCard = document.createElement("div");
+                dashboardCard.className = "roadmap-item roadmap-card";
 
-                dashboardCard.className = "roadmap-item";
+                const dashboardHeader = document.createElement("div");
+                dashboardHeader.className = "roadmap-card-header";
 
-                const dashboardTitle =
-                    document.createElement("strong");
-
+                const dashboardTitle = document.createElement("strong");
+                dashboardTitle.className = "roadmap-card-title";
                 dashboardTitle.textContent =
-                    `${step.sequenceNumber}. ${step.skillName}`;
+                    `${String(step.sequenceNumber).padStart(2, "0")}. ${step.skillName}`;
 
-                const dashboardObjective =
-                    document.createElement("p");
+                const dashboardDuration = document.createElement("span");
+                dashboardDuration.className = "roadmap-duration";
+                dashboardDuration.textContent =
+                    `${step.estimatedDays} Days`;
 
-                dashboardObjective.textContent =
-                    step.learningObjective;
+                dashboardHeader.append(dashboardTitle, dashboardDuration);
 
-                const dashboardTask =
-                    document.createElement("p");
+                const dashboardBody = document.createElement("div");
+                dashboardBody.className = "roadmap-card-body";
 
+                const dashboardObjective = document.createElement("p");
+                dashboardObjective.className = "roadmap-detail-text";
+                dashboardObjective.textContent = step.learningObjective;
+
+                const dashboardTask = document.createElement("p");
+                dashboardTask.className = "roadmap-detail-text";
                 dashboardTask.textContent =
                     `Practical Task: ${step.practicalTask}`;
 
-                const dashboardDuration =
-                    document.createElement("span");
+                dashboardBody.append(dashboardObjective, dashboardTask);
 
-                dashboardDuration.className = "project-skill";
-
-                dashboardDuration.textContent =
-                    `Estimated time: ${step.estimatedDays} days`;
-
-                dashboardStatus =
-                    document.createElement("p");
-
+                dashboardStatus = document.createElement("span");
+                dashboardStatus.className = "roadmap-status-select";
                 dashboardStatus.textContent =
-                    `Status: ${status.replace("_", " ")}`;
+                    `Status: ${status.replaceAll("_", " ")}`;
+
+                const dashboardFooter = document.createElement("div");
+                dashboardFooter.className = "roadmap-card-footer";
+                dashboardFooter.appendChild(dashboardStatus);
 
                 dashboardCard.append(
-                    dashboardTitle,
-                    dashboardObjective,
-                    dashboardTask,
-                    dashboardDuration,
-                    dashboardStatus
+                    dashboardHeader,
+                    dashboardBody,
+                    dashboardFooter
                 );
 
                 dashboardRoadmap.appendChild(dashboardCard);
             }
+
 
             // Update roadmap progress
             statusSelect.addEventListener("change", async () => {
@@ -249,16 +293,6 @@ async function renderLearningRoadmap() {
                 }
             });
 
-            details.append(
-                title,
-                objective,
-                practicalTask,
-                duration,
-                document.createElement("br"),
-                statusSelect
-            );
-
-            card.appendChild(details);
             container.appendChild(card);
         });
 

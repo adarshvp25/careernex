@@ -28,7 +28,8 @@ function getSelectedRoleId() {
     return roleIds[AppState.targetRole];
 }
 
-// Fetch and prepare quiz questions from the backend
+
+// Prepare quiz questions for the selected career role
 async function prepareRoleQuiz() {
     const roleId = getSelectedRoleId();
 
@@ -38,7 +39,6 @@ async function prepareRoleQuiz() {
 
     const backendQuestions = await getQuizQuestions(roleId);
 
-    // Convert backend response into the format used by the existing UI
     AppState.currentQuizQuestions = backendQuestions.map(q => ({
         id: q.id,
         question: q.questionText,
@@ -52,7 +52,6 @@ async function prepareRoleQuiz() {
         skill: q.skillName
     }));
 
-    // Reset quiz state for the new attempt
     AppState.quizAnswers = {};
     AppState.currentQuizIndex = 0;
 }
